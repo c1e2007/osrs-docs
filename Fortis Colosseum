@@ -1,0 +1,223 @@
+Fortis Colosseum
+Arena layout, entry flow, wave 1–11 compositions, turn order, intermission chronology, reinforcements, and rewards. Map square 28_48 (world origin (1792, 3072, 0)). Local coordinates below are world - (1792, 3072).
+
+Step 0: Arena Layout & Objects
+Entrance: 50749 (Colosseum entrance, Enter) at (1796, 3107, 0).
+4 Pillars (52490): SW (1817, 3099), NW (1817, 3114), SE (1832, 3099), NE (1832, 3114).
+Throne: 52514 (throne_civitas_colosseum01_big01, 4×4, rot 0) at local (31, 51) (world (1823, 3123)). Swapped for blocker 50703 while seated Sol (12827) occupies it.
+Rewards Chest: 50741 (Rewards Chest, Search, anim 10825) at (1830, 3106, 0).
+Step 1: Entry Before Wave 1 (E = Teleport Tick)
+Clicking Enter on 50749 teleports the player to local (32, 22) facing north (E).
+E + 1: Spawn seated Sol Heredit (12827, size 4, stand 10875) at (31, 51) with blocker loc 50703.
+E + 2: Clear leftover modifier stack varbits from any previous run.
+E + 4: Spawn Minimus (12808, anim 10862) at (32, 34), "A Grand Champion approaches!", reset run varps.
+E + 7: busy (12393) → 0, "Let me know when you want to begin.". Scripted walk north from (32, 22) to (32, 32) unless interrupted.
+Talking to Minimus opens modal interface 865 (colosseum_intermission_2, clientscript 4931, title "Fortis Colosseum").
+Step 2: Wave Chronology & Intermission
+Wave Start (T0):
+Send "Wave: N" (waves 1–11; wave 12 has no chat line).
+Set varp 4133 (colosseum_wave_start_time) to current server cycle.
+Reset Doom points (varbit 9801 → 0, message "Your Doom points have reset to 0." only if points were > 0).
+Spawn all initial wave NPCs with spawnangle = south in strict server index / turn order: Fremennik Warband → Manticores → Serpent Shaman → Javelin Colossi → Shockwave Colossus.
+Reinforcements (T0 + 66): Fixed timer (not kill-dependent); spawns reinforcement NPCs at the nearer gate (North or South, see Spawn Rules below). If reinforcements spawn on the exact tick a wave is cleared, they are automatically killed off.
+Modifier Offer Rules: Wave 1 always offers Relentless, Blasphemy, and Frailty. Red Flag and Dynamic Duo unlock before Wave 7. Mantimayhem I is not offered after Wave 11 if not already chosen.
+Wave Completion (Tc):
+Last required NPC plays death seq at Tc - 3 or Tc - 4 and deletes at Tc.
+Send "Wave N completed! Wave duration: m:ss.cc"; varp 4131 += 1, varp 4136 = Tc - T0, varp 4137 += (Tc - T0).
+Clear all active modifier actors (Solarflare orbs, Bee swarms, Volatility molten pools).
+Intermission (Tc + 3):
+Spawn Minimus (12808, seq 10862) 1 tile north of the player (player + (0, +1)), facing player.
+Set varbit 9788 = 0, varps 264 / 265 / 266 = the 3 modifier offers, open interface 865, busy → 1.
+Player selects button 1/2/3 (varbit 9788) and confirms (Tk): close interface, delete Minimus, increment chosen modifier's stack varbit, set varp 4135 (Glory), varp 4134 → 0, busy → 0.
+Next Wave: Starts at T0 = Tk + 5. Player keeps their exact tile across waves 1–11.
+Step 3: Wave 1–11 Compositions
+Every wave 1–11 starts with the Fremennik Warband Trio (12814 Archer, 12815 Seer, 12816 Berserker; Quartet adds a 4th).
+
+Wave	Initial Spawns (T0, besides Warband)	Reinforcements (T0 + 66)
+1	Serpent Shaman	Jaguar Warrior
+2	Serpent Shaman, Javelin Colossus	Jaguar Warrior
+3	Serpent Shaman, 2× Javelin Colossus	Jaguar Warrior
+4	Serpent Shaman, Manticore	Jaguar Warrior, Serpent Shaman
+5	Serpent Shaman, Javelin Colossus, Manticore	Jaguar Warrior, Serpent Shaman
+6	Serpent Shaman, 2× Javelin Colossus, Manticore	Jaguar Warrior, Serpent Shaman
+7	Javelin Colossus, Manticore, Shockwave Colossus	Minotaur
+8	2× Javelin Colossus, Manticore, Shockwave Colossus	Minotaur
+9	Javelin Colossus, 2× Manticore	Minotaur
+10	2× Javelin Colossus, 2× Manticore	Minotaur, Serpent Shaman
+11	Javelin Colossus, 2× Manticore, Shockwave Colossus	Minotaur, Serpent Shaman
+12	Sol Heredit (12821)	—
+Step 4: Spawn Rules & Coordinates (world = local + (1792, 3072))
+Primary Wave Spawns (12 Fixed SW Tiles)
+All non-warband initial NPCs (Serpent Shaman, Javelin Colossus, Manticore, Shockwave Colossus) spawn by their SW tile on 12 fixed spawn points (never reused twice in the same wave):
+9 main tiles: (1836, 3104) (44,32), (1821, 3109) (29,37), (1821, 3103) (29,31), (1824, 3099) (32,27), (1827, 3109) (35,37), (1832, 3107) (40,35), (1827, 3103) (35,31), (1836, 3109) (44,37), (1825, 3114) (33,42).
+3 west tiles: (1811, 3104) (19,32), (1817, 3106) (25,34), (1811, 3109) (19,37).
+4-Tile Player Exclusion ("Spawn Fixing"): Primary wave NPCs cannot spawn within 4 tiles of the player's tile at T0. Standing on (1815, 3108) (local (23, 36)) blocks the 3 west tiles above, forcing spawns onto the remaining 9 tiles.
+Fremennik Warband Spawns (Center Only)
+Separate from the 12 primary tiles — only the Warband spawns here (does not avoid overlapping other primary spawns).
+Anchor box: Center x = 1821..1827 (local 29..35), y = 3105..3111 (local 33..39).
+Fixed relative offsets from center: Berserker (0, +1) N, Archer (-1, 0) W, Seer (+1, 0) E, Quartet extra (0, -1) S.
+Warband members take their first step at T0 + 2 (all other initial wave NPCs step at T0 + 1).
+Reinforcement Spawns (T0 + 66)
+North vs. South Gate: Compares player's tile at T0 + 65 / 66 to the middle-column spawn tile of each gate (North wins on a tie):
+North gate row: y = 3120 (local 48), x ∈ {1823, 1824, 1825} (local 31, 32, 33).
+South gate row: y = 3092 (local 20), x ∈ {1823, 1824, 1825} (local 31, 32, 33).
+Paired Reinforcements (waves 4–6, 10–11): Both spawn on the same 3-tile row using two distinct x columns (no fixed type-to-column mapping). The melee reinforcement (Jaguar/Minotaur) always gets a lower server index than the Serpent Shaman.
+Center-Spawn Fallback: If the player is standing right next to the Jaguar/Minotaur spawn point at the gate, the Serpent Shaman spawns in the center of the arena instead.
+Colosseum Mobs
+Complete NPC IDs, sizes, HP, attack speeds, attack ranges, max hits, animations, spotanims, projectiles, and attack behaviors for all wave 1–11 enemies.
+
+Summary Table & Shared Rules
+NPC	ID	Size	HP	Speed	Attack Range	Max Hit	Spawn seq	Death seq → del
+Fremennik Archer	12814	1×1	50	6	1 (Melee range, Ranged attack)	14 ranged	10861	10852 (+3t)
+Fremennik Seer	12815	1×1	50	6	1 (Melee range, Magic attack)	12 magic	10861	10855 (+3t)
+Fremennik Berserker	12816	1×1	48	6	1 (Melee range, Melee attack)	29 melee (stab)	10861	10858 (+3t)
+Serpent Shaman	12811	1×1	125	5	10 (Magic)	28 magic	10861	10860 (+3t)
+Jaguar Warrior	12810	2×2	125	5	1 (Cardinal melee)	47 × 3 slash	10862	10849 (+3t)
+Minotaur	12812 (12813 Red Flag)	3×3	225	5	1 (Cardinal melee; heal 7)	74 crush	10845	10846 (+4t)
+Javelin Colossus	12817	3×3	220	5	15 (Ranged)	48 ranged (49/51/54 Relentless)	—	10894 (+3t)
+Shockwave Colossus	12819	3×3	125	5	15 (Magic)	56 magic	—	10895 (+4t)
+Manticore	12818	3×3	250	10	15 (3-style orbs)	31 melee / 36 ranged / 31 magic	10871	10866 (+4t)
+Shared Attack Gate: Ready, box distance 1..range to player's start-of-tick tile, and LOS traced player → nearest NPC tile (pillars block), evaluated post-movement. No attack before add + 3; every non-warband NPC steps once on add + 1.
+Prayer Timing: Checked on the launch/cast tick (protected damage = 0). Released Shaman/Javelin/Shockwave projectiles still land after death; Manticore orbs cancel on/after killing tick.
+1. Fremennik Warband Trio (12814–12816)
+Spawn in the arena center at T0 every wave (lowest turn-order priority), dart immediately toward the player using breadth-first routing (ignoring other NPCs), on a fixed 6-tick cycle.
+Stats (all three): 110 Attack / Strength / Ranged / Magic, 80 Defence. Using their weakness combat style guarantees 100% accuracy and rolls the player's calculated maximum hit (not an auto-kill — it only one-shots if the player's gear/stats/prayers actually reach a max hit of ≥ 48 on Berserker or ≥ 50 on Seer/Archer; otherwise it takes multiple hits, e.g. 24×2 or 25×2; Ice Barrage freeze accuracy is the only exception).
+Range & Positioning: All three only attack at melee range (1 tile) despite Archer/Seer using Ranged/Magic. They prioritize specific tiles around the player (falling back to any open adjacent tile if blocked):
+Berserker (12816, 48 HP, max 29): prioritizes North — 10856 attack, 10857 defend, 10858 death (weak to Magic).
+Seer (12815, 50 HP, max 12): prioritizes East — 10853 attack, 10854 defend, 10855 death (weak to Ranged).
+Archer (12814, 50 HP, max 14): prioritizes West — 10850 attack, 10851 defend, 10852 death (weak to Melee).
+Quartet (4th member): spawns to the South (diamond formation) and attacks on the same tick as its matching type. Also spawns a random Warband member at the start of Wave 12 (Sol Heredit).
+Staggered Attack Rotation: Upon reaching melee range, they attack on consecutive ticks in order: Berserker (Melee) → Seer (Magic) → Archer (Ranged).
+2. Serpent Shaman (12811)
+Range 10, Speed 5: Cast 10859 + spot 1458 (h92) + proj 1459 (start 67, end max(80, 67 + 4d), heights 172/146, slope 14, progress 32).
+Hit tick: cast + 3 (d ≤ 8), cast + 4 (d = 9–10); impact 1460 on accurate hit. Never melees (even at d = 1).
+3. Jaguar Warrior (12810)
+Range 1 (cardinal only), Speed 5: Attack 10847, defend 10848; deals 3 independent slash splats on the attack tick (max 47 each), heals on damage. Can move and attack on the same tick.
+4. Javelin Colossus (12817)
+Range 15, Speed 5: Strict per-instance R R R R A pattern (persists across LOS gaps).
+Ranged (R): 10892 + proj 2673 (start 58, end 90 at all distances, heights 200/138, slope 16), lands launch + 3.
+Artillery (A, every 5th attack): 10893 + spot 2676 (d60) targeting player's T + 2 tile → T + 3 shadow 1446 + 2674 (d30) → T + 6 blast 2265 (up to 40 typeless, ignores Protect Missiles, adds 2 Doom stacks). Cancelled if killed before T + 3.
+5. Shockwave Colossus (12819)
+Range 15, Speed 5: Single-target magic 10903 + proj 2520 (start 50, end 76 + 8d, heights 158/100, progress 40), lands at launch + floor(end / 30) with impact 2254 (h64).
+6. Manticore (12818)
+Range 15, Speed 10:
+Spots player at S (≥ add + 3, d ≤ 15 + LOS) → charges 10868 at S + 4 → shows 3 overhead orbs (C+1, C+2, C+3, heights 300/400/500, fixed per-instance Range→Mage→Melee or Mage→Range→Melee).
+Throws 10869 at ≥ C + 6 (d ≤ 15 + LOS), firing orbs at T, T+1, T+2 (start 0, end 30, each lands +1t); next charge at T + 4.
+Orb IDs: Magic 2681 (impact 2682), Ranged 2683 (impact 2684), Melee 2685 (impact 2686).
+Paired Manticores (waves 9–11): Share orb order and stagger throws by 5 ticks (lower NPC index throws first).
+7. Minotaur (12812 / 12813 Red Flag)
+Range 1 (cardinal only), Speed 5: Melee 10843, defend 10841, hits attack + 1 (max 74 crush).
+Passive Regen: +5 HP every 20 ticks from spawn (add + 20k, no hitsplat).
+Ally Heal (10844, spot 444): If player is not within Chebyshev 1 of its 3×3, scans center-to-center ≤ 7 tiles with LOS for a non-Minotaur < 75% HP and heals it to full (next action heal + 10). Under Red Flag, spawns as 12813 (pathfinds around pillars).
+Colosseum Modifiers
+Exact tick timing, damage formulas, and actor rules for Fortis Colosseum handicaps across waves 1–12.
+
+1. Solarflare (Tiers I–III)
+Spawn: 4 orbs spawn at T0 in waves 1–11, and at C + 3 in wave 12 (Sol Heredit). Cleared at Tc.
+Step / Corner Timing:
+Tier I: 2 ticks per step, 7-tick corner pause.
+Tier II: 2 ticks per step, 0-tick corner pause.
+Tier III: 1 tick per step, 2-tick corner pause.
+Collision & Damage: Checked against the player's start-of-tick tile on departure T, hitting at T + 1 for 10–20 typeless damage (no Blasphemy prayer drain).
+Tier III Prayer Disable: Turns off active protection prayer on T (no lockout — can be re-enabled on T + 1).
+2. Volatility (Tiers I–III)
+Trigger: Dying NPCs (including Sol Heredit) explode for 16–24 damage at all tiers (no Blasphemy drain).
+Radius: Tier I = +1 tile beyond NPC size (e.g. 3×3 → 5×5); Tier II = +2 tiles beyond NPC size (3×3 → 7×7).
+Hit Check: Evaluated on the explosion tick against the player's start-of-tick tile (leaving on the explosion tick still hits; stepping in on the explosion tick misses).
+Tier III: Leaves a temporary Molten Sand pool (50746) at the explosion center, cleared at Tc (becomes permanent if Reentry II or III is active).
+3. Bees! (Tiers I–III, NPC 12823, Size 2×2, 1 HP)
+Count & Spawn: 1 / 2 / 3 swarms for Tiers I / II / III. Spawn simultaneously at T0 + 5 in waves 1–11, and C + 8 in wave 12. Cleared at Tc (and at Sol death D + 1).
+Movement (12-tick decision windows):
+First window at spawn + 1 (or respawn + 55), then every 12 ticks.
+Crawls on offsets 0, 2, 4, 6, 8, 10 (idle/walk = 10822) toward a valid SW destination within ±6 tiles of the player, holding after arrival.
+Sting: Checks if player's start-of-tick tile is inside the swarm's start-of-tick 2×2 footprint (hitsplat 65 green poison splat, no hit sound):
+With antipoison: 5–10 typeless damage.
+Without antipoison: 10–20 + ordinary poison starting at 1.
+Death & Respawn: Death sequence 10824 → teleports away +3 ticks later → respawns +55 ticks later at full 1 HP.
+4. Blasphemy (Tiers I–III)
+Prayer Drain: floor(damage / 5) * tier on incoming combat damage.
+Excluded: Solarflare, Volatility, and Bees do not trigger Blasphemy prayer drain.
+5. Relentless (Tiers I–III)
+Bypasses 33% / 66% / 100% of the player's Defence (Tier III ignores accuracy checks) and adds +1 / +3 / +6 max hit bonus to unprayed NPC attacks (including Sol's Triple attacks and Beam max hit; does not apply to Sol's regular Spear/Shield AoEs or Grapple fail).
+6. Doom (Tiers I–III)
+Varbit: 9801 (current Doom points); resets to 0 at every wave start T0.
+Lethal Threshold: Reaching 15 / 10 / 5 points (Tiers I / II / III) instantly kills the player (seq 10873, spotanim 2711).
+7. Other Modifiers
+Myopia (I–III): Reduces player attack range by 2 / 4 / 6 tiles. Manually casted spells and diagonal halberd attacks are unaffected (cardinal halberd range is reduced).
+Mantimayhem (I–III):
+Tier I: Manticores fire 2 projectiles per orb (6 hits/cycle, independent accuracy & damage rolls).
+Tier II: Unprotected Manticore hits inflict venom (cleared at wave end).
+Tier III: Unlocks any 3-style orb order (e.g. Melee→Mage→Ranged).
+Frailty (I–III): Reduces base Hitpoints by 10% / 20% / 40% and disables overhealing.
+Reentry (I–III): Javelin Colossus artillery leaves Molten Sand (up to 15 dmg every 2 ticks):
+Tier I: Targeted tile only, cleared at wave end.
+Tier II: Targeted tile + SW tile (or random unaffected tile if blocked), permanent across waves (also makes Volatility III pools permanent).
+Tier III: Targeted tile + SW tile + W of the second tile (or random unaffected tile if blocked), permanent.
+Totemic: When an enemy drops to ≤ 50% HP, spawns a 1 HP healing totem (12824, anims 10798, 10800, 10801, 10802) to its SW. After ~5 ticks, launches a snake projectile healing 30% max HP (on Sol Heredit: 75 HP every 7 ticks / 4.2s) until full or destroyed; respawns 2 minutes (200 ticks) after destruction.
+Quartet: Adds a 4th Fremennik Warband member to waves 1–11 (South tile) and spawns a random Warband member at the start of Wave 12 (Sol Heredit).
+Dynamic Duo: Spawns Shockwave Colossi (12819) in pairs (second spawns near the first).
+Red Flag: Minotaurs spawn as 12813 (pathfind around pillars; other NPCs can walk into its occupied tiles).
+Sol Heredit
+Wave 12 boss (NPC 12821, size 5×5, 1,500 HP, Magic 300, +750 Magic def, +825 Ranged def, weak to Slash, susceptible to stat reduction). Arena enclosure is a 14×14-minus-corners ring bounded by 48 shield-combatant locs (50753–50758, anim 10872). Local coordinates are world - (1792, 3072).
+
+Step 0: Wave 12 Hand-Off (T0 = Tk + 5, C = T0 + 6 Control Tick)
+T0 (C - 6): Varp 4133 updates (no Wave: 12 line), busy → 1, seated Sol (12827 at (31, 51)) plays jump 10876 (sounds 8297, 8254, 8172, 8101).
+T0 + 1 (C - 5): "Sol Heredit jumps down from his seat...", fade overlay 174 (fade_overlay(0, 255, 0, 0, 50)).
+T0 + 2 (C - 4): minimap_state (6719) → 2.
+T0 + 4 (C - 2): Teleport player to (33, 31, plane 2), delete seated Sol 12827.
+T0 + 5 (C - 1): Teleport player to (33, 31, plane 0) facing north; restore throne 52514 at (31, 51); cam_forceangle(181, 0).
+C (T0 + 6, Control):
+Spawn Sol Heredit (12821) at (31, 36) with 10877 (arena_land, sounds 8203, 8064, 8167, 8262) + spotanim 2666 (d15).
+Add 48 enclosure locs (50753–50758), busy → 0, minimap_state → 0, fade back to clear (50 cycles).
+C + 1: cam_shake on axes 0, 1, 2 (random 5).
+C + 2: Open boss HP HUD (hpbar_hud_npc = 12821), close fade overlay.
+C + 3: Opening taunt; Solarflare orbs spawn (C + 8 for Bees).
+C + 4: cam_reset.
+C + 5: First attack ready (always Spear); movement released at C + 6.
+Regeneration: +1 HP at C + 101, then every 100 ticks.
+Step 1: Regular Attacks — Spear & Shield (10883, 10885)
+Pursuit: Moves up to 2 steps/tick toward player.
+Cooldowns:
+Spear: 7 ticks (slow) / 6 ticks (fast phases); movement locked until T + 6.
+Shield: 6 ticks (slow) / 5 ticks (fast phases); movement locked until T + 4.
+Telegraph, Shapes & Alternation:
+Ground warning GFX (2689–2696, 2 cycles/ring) → bursts +3 ticks later against the player's pre-movement tile.
+Spear 1 (always opening attack): 5×6 (under + in front) + two 4×1 lines toward player.
+Spear 2: 5×5 (under) + three 4×1 lines toward player (includes full forward row).
+Shield 1: 15×15 AoE with safe ring at 9×9 (1 tile back from melee range).
+Shield 2: 15×15 AoE with safe ring at 11×11 (2 tiles back from melee range).
+Alternation: Two of the same style in a row flips 1 ↔ 2; switching style or using a special resets to 1. Previous attack is remembered across phase transitions, and Sol always opens post-transition with Spear (if previous was Spear 1, next is Spear 2).
+Damage: Typeless (no prayer reduction, no Relentless bonus), no accuracy roll — higher of two uniform 0..44 rolls (max 45).
+Step 2: Specials — Triple Attack & Grapple
+Eligibility: No specials in Phase 0 (> 90%). Minimum regular attacks between specials: 4 (> 50%), 3 (50%–25%), 2 (< 25%). Special chance starts at 18% at minimum spacing, +5% per extra regular, capped at 32%.
+90%–75%: Triple only. Below 75%: 50/50 Triple or Grapple.
+Triple Attack (10884 / 10886):
+Hit ticks: Short = +3, +6, +9; Long = +3, +6, +10.
+Prayer check: Must activate the matching prayer on the hit tick H (0 dmg). Activating early (at H - 1) drops the prayer with an eager-prayer message and locks it out.
+Unprayed damage: Short = 15 / 25 / 35; Long = 15 / 30 / 45 (+ Relentless +1/+3/+6).
+Cooldown: 11 ticks after short Phase-2 triple (75%–50%), else 12 ticks. Movement releases at T + 1.
+Grapple (10887 / 10888):
+Shout at T, visual at T + 1 (d30), window closes at T + 4.
+Player must click the named equipment slot (still triggers even if slot is empty; pending click does not unequip):
+"I'LL CRUSH YOUR BODY!" → Platebody | "I'LL BREAK YOUR BACK!" → Cape | "I'LL TWIST YOUR HANDS OFF!" → Gloves | "I'LL BREAK YOUR LEGS!" → Platelegs | "I'LL CUT YOUR FEET OFF!" → Boots.
+Click on T..T+3: defends without reward ("You successfully defend from Sol Heredit's grapple!").
+Click on T + 4: Perfect Parry ("You perfectly parry Sol Heredit's grapple!" — empowers next attack within 5 ticks with a guaranteed max hit).
+Failure at T + 4: higher of two 0..44 rolls (no Relentless bonus).
+Cooldown: T + 7 (even on early defence); movement releases at T + 5.
+Step 3: HP Phase Transitions (90%, 75%, 50%, 25%, 10%), Molten Sand & Prism Beams
+Phase Thresholds & Taunts: 100% (1500 HP, "Let's start by testing your footwork."), 90% (1350 HP, "Not bad. Let's try something else..."), 75% (1125 HP, "Impressive. Let's see how you handle this..."), 50% (750 HP, "You can't win!"), 25% (375 HP, "Ralos guides my hand!"), 10% (150 HP, "LET'S END THIS!").
+Transitions: Trigger on next attack slot; movement releases taunt + 5, attacks resume taunt + 7.
+Sand emission: taunt + 1 (6 candidate tiles: 1st underfoot + 5 in the 9×9). White forming pool spotanim 2698 at E + 1, damage begins E + 3 (~6–8 damage/tick + Doom stack on start-of-tick tile), Molten Sand loc 50746 appears at E + 5 (persists until Sol's death).
+Crystal / Prism spawn: taunt + 2 (added at 90%, 75%, 50%, 25% — max 4 beams total; none added at 10%). Patrols 1 tile every 2 ticks (first step spawn + 4 on edge low end, else +3); holds during beam warning; resumes fire + 3 (ordinary) / fire + 2 (enraged).
+Prism Beams:
+First crystal charges at spawn + 8. Subsequent readiness: 21–29 ticks ordinary (warned on Sol's next launch, including grapple), 5 ticks enraged.
+Warning → charge = +3 ticks (audio delay 75 cycles); charge → fire = 4 ticks ordinary (audio 210), 3 ticks enraged (audio 180).
+Hit timing: Within 5 tiles of crystal hits on fire; farther out hits on fire + 1 if player did not move.
+Damage: Higher of two 40..(75 + Relentless) rolls (no prayer reduction).
+Enrage (≤ 10% HP):
+Immediate beam acceleration; single molten sand drips on a 3-tick grid starting 5–7 ticks after the enrage burst.
+Step 4: Death & Cleanup (D = Death Spotanim 2680)
+D: Death spotanim 2680, crystals play despawn seq, Molten Sand pools play despawn anim 10814 (also D + 1).
+D + 1: Sol's death line; remove crystals and Bee swarms.
+D + 2: Remove all Molten Sand locs (50746).
+D + 9: Sol removed; victory completion & Rewards Chest (50741, anim 10825) at (1830, 3106, 0).
